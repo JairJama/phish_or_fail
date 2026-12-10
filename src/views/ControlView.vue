@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { ArrowLeft, ArrowRight, CircleAlert, History, LoaderCircle } from 'lucide-vue-next'
 import ResourceStats from '../components/ResourceStats.vue'
 import { MISSIONS_PER_GAME, STARTING_RESOURCES, type GameMissions } from '../game/engine'
+import { missionPresentations, presentMission } from '../game/missionPresentation'
 import type { Scenario } from '../types/scenario'
 
 const emit = defineEmits<{ start: [missions: GameMissions] }>()
@@ -36,7 +37,7 @@ async function fetchCatalog() {
   catalog.value = { status: 'loading' }
   try {
     const { loadScenarios } = await import('../lib/supabase')
-    catalog.value = { status: 'ready', scenarios: await loadScenarios() }
+    catalog.value = { status: 'ready', scenarios: (await loadScenarios()).map(presentMission) }
   } catch {
     catalog.value = { status: 'error' }
   }
@@ -106,7 +107,7 @@ onMounted(fetchCatalog)
             <li v-for="mission in catalog.scenarios" :key="mission.id">
               <span class="mission-index" aria-hidden="true">{{ String(mission.position).padStart(2, '0') }}</span>
               <span>{{ mission.title }}</span>
-              <span class="mission-channel">{{ channelLabels[mission.channel] }}</span>
+              <span class="mission-channel">{{ missionPresentations[mission.position]?.channelLabel ?? channelLabels[mission.channel] }}</span>
             </li>
           </ol>
           <template v-if="catalog.scenarios.length && !playableMissions">

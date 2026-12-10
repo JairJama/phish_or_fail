@@ -2,9 +2,13 @@
 import { computed, nextTick, shallowRef, ref } from 'vue'
 import { ArrowLeft, ArrowRight, Check, History, Mail, MessageSquare, QrCode, RotateCcw, Smartphone } from 'lucide-vue-next'
 import ResourceStats from '../components/ResourceStats.vue'
+import MailMission from '../components/missions/MailMission.vue'
+import MessengerMission from '../components/missions/MessengerMission.vue'
 import { advanceGame, chooseOption, createGame, rankForScore, STARTING_RESOURCES, type GameMissions } from '../game/engine'
 import { saveGame, type SavedGame } from '../game/history'
+import { missionPresentations, type Outcome } from '../game/missionPresentation'
 import type { ScenarioOption } from '../types/scenario'
+import '../styles/simulations.css'
 
 const props = defineProps<{ missions: GameMissions }>()
 const game = shallowRef(createGame(props.missions))
@@ -15,6 +19,7 @@ const savedMessage = ref<HTMLParagraphElement | null>(null)
 const saveStatus = ref<'saved' | 'error' | null>(null)
 let completedGame: SavedGame | null = null
 const mission = computed(() => game.value.missions[game.value.missionIndex])
+const presentation = computed(() => missionPresentations[mission.value.position])
 const decision = computed(() => game.value.decisions[game.value.missionIndex])
 const channels = {
   chat: { icon: MessageSquare, label: 'Chat simulado' },
@@ -27,6 +32,10 @@ const outcomeLabels: Record<ScenarioOption['score'], string> = {
   100: 'Decisión óptima',
   50: 'Decisión prudente',
   0: 'Decisión de riesgo',
+}
+
+function decide(outcome: Outcome) {
+  return selectOption(mission.value.options.findIndex(option => option.score === outcome))
 }
 
 async function selectOption(index: number) {
@@ -142,13 +151,15 @@ async function focusTitle() {
     </template>
 
     <template v-else>
-      <div class="control-heading">
+      <div class="control-heading mission-heading">
         <h1 id="mission-title" tabindex="-1">{{ mission.title }}</h1>
         <p>Misión {{ game.missionIndex + 1 }} de {{ game.missions.length }}</p>
       </div>
       <ResourceStats class="mission-hud" :resources="game.resources" horizontal />
 
-      <div class="mission-layout">
+      <MessengerMission v-if="presentation?.kind === 'messenger'" :key="mission.id" :mission="mission" :locked="!!decision" @decide="decide" />
+      <MailMission v-else-if="presentation?.kind === 'mail'" :key="mission.id" :locked="!!decision" @decide="decide" />
+      <div v-else class="mission-layout">
         <section class="conversation-panel" aria-labelledby="conversation-title">
           <h2 id="conversation-title">
             <component :is="channel.icon" :size="17" aria-hidden="true" />
@@ -184,7 +195,9 @@ async function focusTitle() {
             </li>
           </ul>
 
-          <section v-if="decision" ref="feedbackPanel" class="decision-feedback" aria-labelledby="feedback-title">
+        </section>
+      </div>
+      <section v-if="decision" ref="feedbackPanel" class="decision-panel decision-feedback" aria-labelledby="feedback-title">
             <h3
               id="feedback-title"
               ref="feedbackHeading"
@@ -204,9 +217,7 @@ async function focusTitle() {
               {{ game.missionIndex + 1 < game.missions.length ? 'Siguiente misión' : 'Ver resultados' }}
               <ArrowRight :size="18" aria-hidden="true" />
             </button>
-          </section>
-        </section>
-      </div>
+      </section>
     </template>
   </section>
 </template>

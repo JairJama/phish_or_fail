@@ -1,0 +1,246 @@
+.mission-heading {
+  margin-block: 0.9rem 1.25rem;
+}
+
+.mission-heading h1 {
+  font-size: clamp(2rem, 4.8vw, 3.5rem);
+}
+
+.sim-window {
+  min-width: 0;
+  margin-top: 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.sim-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid var(--line);
+  background: #0e1d24;
+}
+
+.sim-toolbar h2, .sim-contact, .sim-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sim-toolbar h2 {
+  font-weight: 750;
+}
+
+.sim-toolbar svg, .sim-contact svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.sim-toolbar > span, .sim-muted {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.sim-split {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 2fr);
+  min-inline-size: 0;
+}
+
+.sim-rail, .sim-body {
+  min-width: 0;
+  padding: clamp(1rem, 2.4vw, 1.7rem);
+}
+
+.sim-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+  border-right: 1px solid var(--line);
+  background: #0f1d23;
+}
+
+.sim-contact {
+  min-width: 0;
+  min-height: 2.25rem;
+}
+
+.sim-inspection {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+  color: var(--muted);
+}
+
+.sim-button {
+  justify-content: center;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #42695d;
+  background: #0c1a20;
+  color: #eaf4f0;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.sim-button svg {
+  flex-shrink: 0;
+}
+
+.sim-button:enabled:hover {
+  border-color: var(--accent);
+  background: #162d28;
+}
+
+.sim-button.sim-danger {
+  border-color: #89525b;
+  color: #fca5a5;
+}
+
+.sim-button.sim-danger:enabled:hover {
+  border-color: #fca5a5;
+  background: #312026;
+}
+
+.sim-window :is(button, summary, .chat-log):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.sim-window button:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.sim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.chat-body {
+  display: grid;
+  grid-template-rows: minmax(13rem, auto) auto;
+  gap: 1rem;
+  background: #102027;
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: 24rem;
+  padding: 0.2rem 0.25rem 0.4rem 0.1rem;
+  overflow: auto;
+  scrollbar-color: #487063 #102027;
+}
+
+.chat-bubble {
+  align-self: flex-start;
+  max-width: min(90%, 42rem);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #304a4e;
+  border-radius: 0 0.75rem 0.75rem;
+  background: #0b171d;
+  line-height: 1.55;
+}
+
+.chat-bubble strong {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.chat-own {
+  align-self: flex-end;
+  border-color: #2f594a;
+  border-radius: 0.75rem 0 0.75rem 0.75rem;
+  background: #153228;
+}
+
+.mail-split {
+  grid-template-columns: minmax(13rem, 0.66fr) minmax(0, 2.25fr);
+}
+
+.mail-thread {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  background: #102c28;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mail-thread span, .sim-metadata dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.mail-body, .sim-metadata {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+.mail-body h3 {
+  font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+  font-weight: 750;
+}
+
+.mail-body > p {
+  max-width: 64ch;
+  line-height: 1.6;
+}
+
+.sim-detail {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  background: #0e1c22;
+}
+
+.sim-detail summary {
+  min-height: 1.5rem;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.sim-detail > :not(summary) {
+  margin-top: 0.55rem;
+}
+
+.sim-window code {
+  color: #c0ebdb;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 44rem) {
+  .sim-split, .mail-split {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-rail {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-bubble {
+    animation: message-in 180ms ease-out;
+  }
+
+  @keyframes message-in {
+    from { opacity: 0; transform: translateY(0.3rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
