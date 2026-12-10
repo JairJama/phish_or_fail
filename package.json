@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test:catalog": "node supabase/check-catalog.mjs"
+    "test:catalog": "node supabase/check-catalog.mjs",
+    "test:game": "node --experimental-strip-types --test src/game/engine.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { ArrowLeft, CircleAlert, Coins, LoaderCircle, ShieldCheck, Target } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, CircleAlert, LoaderCircle } from 'lucide-vue-next'
+import ResourceStats from '../components/ResourceStats.vue'
+import { STARTING_RESOURCES } from '../game/engine'
 import type { Scenario } from '../types/scenario'
+
+const emit = defineEmits<{ start: [scenario: Scenario] }>()
 
 type CatalogState =
   | { status: 'loading' }
@@ -44,25 +48,21 @@ onMounted(fetchCatalog)
     <div class="control-heading">
       <h1 id="control-title" tabindex="-1">Centro de control</h1>
       <p>Consulta tus recursos iniciales y el catálogo de casos ficticios.</p>
+      <button
+        v-if="catalog.status === 'ready' && catalog.scenarios.length"
+        class="primary-action control-start"
+        type="button"
+        @click="emit('start', catalog.scenarios[0])"
+      >
+        Nueva misión
+        <ArrowRight :size="19" aria-hidden="true" />
+      </button>
     </div>
 
     <div class="control-layout">
       <section class="resource-panel" aria-labelledby="resources-title">
         <h2 id="resources-title">Recursos iniciales</h2>
-        <dl class="resources">
-          <div>
-            <dt><Coins :size="17" aria-hidden="true" /> Saldo ficticio</dt>
-            <dd>$1.000</dd>
-          </div>
-          <div>
-            <dt><ShieldCheck :size="17" aria-hidden="true" /> Integridad</dt>
-            <dd>100 %</dd>
-          </div>
-          <div>
-            <dt><Target :size="17" aria-hidden="true" /> Puntuación</dt>
-            <dd>0<span> / 500</span></dd>
-          </div>
-        </dl>
+        <ResourceStats :resources="STARTING_RESOURCES" />
       </section>
 
       <section class="catalog-panel" aria-labelledby="catalog-title">
