@@ -1,7 +1,7 @@
 # PHISH OR FAIL — instrucciones del proyecto
 
 ## Propósito y restricciones
-Construir en 90 minutos un simulador educativo de supervivencia digital contextualizado para Ecuador. No es un detector de phishing real. El jugador toma decisiones ante casos ficticios y recibe consecuencias y explicaciones. Usar Supabase Auth y PostgreSQL de forma real; Codex solo como agente de desarrollo. No agregar IA en ejecución, APIs externas, backend propio, pagos, enlaces fraudulentos funcionales ni marcas bancarias reales.
+Desarrollar, con un presupuesto de 90 minutos, un simulador educativo de supervivencia digital contextualizado para Ecuador. El jugador toma decisiones ante casos ficticios y recibe consecuencias y explicaciones. Usar Supabase Database para el catálogo de misiones. Codex solo actúa como agente de desarrollo. No agregar detección de fraude real, inicio de sesión, IA en ejecución, APIs externas, backend propio, pagos, enlaces fraudulentos funcionales ni marcas bancarias reales.
 
 ## Stack y arquitectura
 - Vue 3, Vite, TypeScript, Tailwind CSS, lucide-vue-next, @supabase/supabase-js.
@@ -11,7 +11,7 @@ Construir en 90 minutos un simulador educativo de supervivencia digital contextu
 - `src/lib/supabase.ts`, `src/game/engine.ts`, `src/types/`, `src/components/`, `src/views/`, `supabase/schema.sql`, `supabase/seed.sql`.
 
 ## MVP y criterios
-Inicio, registro/login/logout, centro de control, cinco misiones, resultados e historial privado. Sesión real persistente. Mostrar estados de carga, error y vacío. La aplicación no debe afirmar que guardó una partida si la escritura falla. Evitar doble respuesta y doble guardado mediante ID estable por partida. Conservar resultado en memoria si falla el guardado para permitir reintento. Ranking opcional solo tras completar el flujo obligatorio.
+Inicio, centro de control, cinco misiones, resultados e historial en el mismo navegador. Mostrar estados de carga, error y vacío. Confirmar el guardado solo cuando la escritura local tenga éxito. Evitar doble respuesta y doble guardado mediante ID estable por partida. Conservar el resultado en memoria si falla el guardado para permitir reintento.
 
 ## Mecánicas
 - Inicio: $1000 ficticios, integridad 100, score 0.
@@ -20,20 +20,15 @@ Inicio, registro/login/logout, centro de control, cinco misiones, resultados e h
 - Interfaz tipo centro de control y chat/SMS/correo ficticios; fondo #081116, panel #12232B, acento #3ECF8E, texto #EAF4F0, peligro #F87171. Responsive, controles por teclado, contraste, animaciones reducidas según preferencias.
 
 ## Datos y seguridad
-- profiles: user_id UUID PK/FK auth.users, alias TEXT. RLS: propietario puede leer, insertar y actualizar.
-- scenarios: id UUID PK, position INT UNIQUE, title TEXT, channel TEXT, messages JSONB, options JSONB (label, score, money_loss, integrity_loss, feedback). RLS: usuarios autenticados solo leen. Semillas mediante SQL Editor, no desde el cliente.
-- game_sessions: id UUID PK, user_id UUID FK auth.users, score INT 0–500, balance INT 0–1000, integrity INT 0–100, decisions JSONB, created_at TIMESTAMPTZ DEFAULT now(). RLS: propietario puede leer e insertar; no acceso a partidas ajenas. Constraints NOT NULL y rangos. Usar auth.uid() = user_id y políticas USING/WITH CHECK según operación. No desactivar RLS.
-- El MVP calcula resultados en el cliente; no declarar ranking resistente a trampas. Ranking público solo opcional, mediante RPC de lectura limitada que devuelva alias y mejor puntuación, sin exponer correos o partidas. Validación de puntuación en servidor/RPC antes de usar en competencia real.
+- `scenarios` conserva `id` UUID como clave primaria, `position` INT única, `title` y `channel` como texto, y `messages` y `options` como JSONB. Cada opción incluye `label`, `score`, `money_loss`, `integrity_loss` y `feedback`.
+- Habilitar RLS y conceder únicamente `SELECT` al rol `anon` para leer el catálogo público. Aplicar esquema y semillas desde el SQL Editor con scripts versionados.
+- Calcular resultados en el cliente y guardar partidas terminadas en `localStorage`. Las partidas se consultan en el navegador donde se guardaron. Quedan fuera del MVP los perfiles, la sincronización y el ranking público.
 
 ## Plan de implementación
-1. 00–10: inicializar proyecto, build inicial, repo, Vercel y Supabase; usuario configura cuentas y despliegue.
-2. 10–20: migración, datos semilla, Auth y RLS; usuario aplica SQL. Probar cuenta confirmada. Manejar confirmación de correo.
-3. 20–30: inicio y estructura visual.
-4. 30–50: motor del juego y navegación, indicadores, consecuencias, resultados.
-5. 50–60: completar catálogo de cinco misiones.
-6. 60–70: persistencia e historial; ranking solo si sobra tiempo.
-7. 70–80: probar flujo, permisos, diseño móvil; pulir.
-8. 80–90: congelar cambios no críticos, verificar producción y preparar demo.
+Seguir las ocho fases de `PLAN.md`, desde la inicialización y el primer despliegue hasta la demo. Consultar `DESIGN_REFERENCES.md` antes de las fases de interfaz y motor.
 
 ## Forma de trabajar
-Implementar solo la fase solicitada. Antes de editar, revisar estado de repositorio y archivos existentes. No sobreescribir cambios del usuario. Mantener funciones simples y tipadas; sin dependencias innecesarias. Ejecutar build y pruebas disponibles; no inventar resultados. Reportar archivos cambiados, pruebas ejecutadas, bloqueos, acciones manuales y propuesta de commit. Priorizar funcionalidad y seguridad sobre efectos. Probar con dos cuentas que RLS aísla datos; comprobar una decisión óptima, parcial y riesgosa, los cinco niveles, recarga, guardado e historial. Si falla un servicio, mostrar error y conservar el último incremento estable; nunca simular integración exitosa.
+Implementar solo la fase solicitada. Antes de editar, revisar el repositorio y preservar los cambios del usuario. Mantener funciones simples y tipadas. Ejecutar el build y las pruebas disponibles. Reportar archivos cambiados, resultados, bloqueos, acciones manuales y propuesta de commit por funcionalidad. Probar que un visitante puede leer el catálogo y que sus escrituras se rechazan. Comprobar una decisión óptima, parcial y riesgosa, los cinco niveles y la recuperación del historial tras recargar. Si falla un servicio, mostrar el error y conservar el último incremento estable.
+
+## Continuidad entre sesiones
+Antes de cada fase, leer README.md, PLAN.md y PROGRESS.md. Consultar PROMPTS.md para las tareas. Al terminar, actualizar PROGRESS.md con cambios reales, pruebas, acciones manuales, bloqueos y siguiente paso; no marcar como realizado lo no verificado. El usuario aprueba cada commit y push. No iniciar la siguiente fase sin autorización.
