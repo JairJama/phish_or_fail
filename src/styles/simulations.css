@@ -1,45 +1,15 @@
-.control-heading.mission-heading {
-  margin-block: 0.9rem 1.25rem;
-}
-
-.control-heading.mission-heading h1 {
-  font-size: clamp(2rem, 4.8vw, 3.5rem);
-}
-
-.sim-window {
-  min-width: 0;
-  margin-top: 1.25rem;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.sim-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 0.85rem 1.15rem;
-  border-bottom: 1px solid var(--line);
-  background: #0e1d24;
-}
-
-.sim-toolbar h2, .sim-contact, .sim-button {
+.sim-contact, .sim-button {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
 }
 
-.sim-toolbar h2 {
-  font-weight: 750;
-}
-
-.sim-toolbar svg, .sim-contact svg {
+.sim-contact svg {
   flex: none;
   color: var(--accent);
 }
 
-.sim-toolbar > span, .sim-muted {
+.sim-muted {
   color: var(--muted);
   font-size: 0.84rem;
 }
@@ -67,13 +37,6 @@
 .sim-contact {
   min-width: 0;
   min-height: 2.25rem;
-}
-
-.sim-inspection {
-  display: grid;
-  gap: 0.75rem;
-  align-items: start;
-  color: var(--muted);
 }
 
 .sim-button {
@@ -176,7 +139,6 @@
   border: 1px solid var(--line);
   background: #102c28;
   text-align: left;
-  cursor: pointer;
 }
 
 .mail-thread span, .sim-metadata dt {

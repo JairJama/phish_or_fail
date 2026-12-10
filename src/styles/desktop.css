@@ -1,0 +1,399 @@
+.game-shell:has(.mission-desktop) {
+  width: min(100% - 2rem, 94rem);
+}
+
+.game-shell:has(.mission-desktop) > .game-header {
+  display: none;
+}
+
+.game-view:has(.mission-desktop) {
+  padding-block: 0.85rem;
+}
+
+.mission-desktop {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 1.7rem);
+  border: 1px solid #223f4b;
+  border-radius: 1rem;
+  background: #0c1820;
+  color: #eaf4f0;
+}
+
+.desktop-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.9fr) minmax(17rem, 2.1fr) auto auto;
+  align-items: center;
+  gap: 0.85rem 1.4rem;
+  padding: 0.8rem 1.15rem;
+  border-radius: 1rem 1rem 0 0;
+  border-bottom: 1px solid #264552;
+  background: #0c1923;
+}
+
+.desktop-brand, .desktop-back, .desktop-window-bar h2, .desktop-notice-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+}
+
+.desktop-brand {
+  color: var(--accent);
+  font: 750 0.93rem/1.35 var(--mono);
+  text-transform: uppercase;
+}
+
+.desktop-back {
+  min-height: 2.5rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.desktop-back:hover, .desktop-notice-action:hover {
+  color: #b9f2d9;
+}
+
+.desktop-topbar .desktop-resources {
+  border: 0;
+  background: transparent;
+}
+
+.desktop-topbar .desktop-resources > div {
+  min-height: 0;
+  gap: 0.15rem;
+  padding: 0 0.45rem 0 0;
+  border: 0;
+}
+
+.desktop-topbar .desktop-resources dt, .desktop-progress dt {
+  color: #aac5ce;
+  font-size: 0.69rem;
+}
+
+.desktop-topbar .desktop-resources dt svg {
+  display: none;
+}
+
+.desktop-progress dd {
+  color: var(--accent);
+  font: 700 clamp(0.95rem, 1.6vw, 1.25rem) var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.desktop-space {
+  display: grid;
+  grid-template-columns: 4.8rem minmax(0, 1fr) minmax(11.25rem, 14rem);
+  align-items: start;
+  gap: clamp(0.7rem, 1.6vw, 1.35rem);
+  flex: 1;
+  min-height: 34rem;
+  padding: 1.25rem 1rem 1.05rem 0.7rem;
+  background-image:
+    linear-gradient(#91d7df0a 1px, transparent 1px),
+    linear-gradient(90deg, #91d7df0a 1px, transparent 1px),
+    radial-gradient(ellipse at 22% 0%, #1b393f, #101f2b 46%, #0b1822 88%);
+  background-size: 28px 28px, 28px 28px, auto;
+}
+
+.desktop-launcher, .desktop-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.mission-desktop [data-app='messages'] { --app-color: #215b50; }
+.mission-desktop [data-app='mail'] { --app-color: #295278; }
+.mission-desktop [data-app='browser'] { --app-color: #3c4876; }
+.mission-desktop [data-app='bank'] { --app-color: #665734; }
+.mission-desktop [data-app='contacts'] { --app-color: #345864; }
+.mission-desktop [data-app='phone'] { --app-color: #3e6250; }
+.mission-desktop [data-app='scanner'] { --app-color: #215969; }
+
+.desktop-shortcut {
+  display: grid;
+  justify-items: center;
+  gap: 0.34rem;
+  padding: 0.3rem 0.2rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  color: #dbeaf0;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.desktop-shortcut:hover, .desktop-shortcut[aria-pressed='true'] {
+  border-color: #365864;
+  background: #213743;
+}
+
+.desktop-app-icon {
+  display: grid;
+  place-items: center;
+  width: 2.85rem;
+  aspect-ratio: 1;
+  border-radius: 0.8rem;
+  background: var(--app-color);
+}
+
+.desktop-workspace, .desktop-side {
+  min-width: 0;
+}
+
+.desktop-window {
+  overflow: hidden;
+  border: 1px solid #3a5667;
+  border-radius: 0.85rem;
+  background: #12232d;
+}
+
+.desktop-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0 0.4rem 0 0.85rem;
+  border-bottom: 1px solid #385569;
+  background: #233947;
+}
+
+.desktop-window-bar h2 {
+  color: #e4f0f5;
+  font-size: 0.87rem;
+  font-weight: 650;
+}
+
+.desktop-window-controls, .desktop-taskbar nav, .desktop-tray {
+  display: flex;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.desktop-window-controls button, .desktop-notice-header button, .desktop-tray button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  min-height: 2.55rem;
+  border-radius: 0.45rem;
+  cursor: pointer;
+}
+
+.desktop-window-controls button:hover, .desktop-notice-header button:hover, .desktop-tray button:hover {
+  background: #395366;
+}
+
+.desktop-window-controls button:last-child:hover {
+  background: #653746;
+}
+
+.desktop-window .sim-window {
+  min-width: 0;
+  background: #13252e;
+}
+
+.desktop-app-body {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.95rem;
+  min-height: 15rem;
+}
+
+.desktop-app-body h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.desktop-app-body p {
+  max-width: 65ch;
+  line-height: 1.6;
+}
+
+.desktop-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.7rem;
+  min-height: 23rem;
+  color: #abd1d9;
+}
+
+.desktop-notice, .desktop-objective {
+  display: grid;
+  gap: 0.48rem;
+  padding: 0.78rem;
+  border: 1px solid #315964;
+  border-radius: 0.65rem;
+  background: #142b35;
+}
+
+.desktop-notice-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.desktop-notice-header > svg {
+  color: var(--accent);
+}
+
+.desktop-notice-header button {
+  width: 2rem;
+  min-height: 2rem;
+}
+
+.desktop-notice h2, .desktop-objective h1 {
+  line-height: 1.35;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.desktop-notice p, .desktop-objective p {
+  color: #bdd0d8;
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+
+.desktop-notice-action {
+  min-height: 2rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.desktop-objective progress {
+  width: 100%;
+  height: 0.42rem;
+  margin-top: 0.3rem;
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: #304b57;
+}
+
+.desktop-objective progress::-webkit-progress-bar { background: #304b57; }
+.desktop-objective progress::-webkit-progress-value { background: var(--accent); }
+.desktop-objective progress::-moz-progress-bar { background: var(--accent); }
+
+.desktop-side .decision-feedback {
+  margin-top: 0;
+  padding: 0.78rem;
+  border-radius: 0.65rem;
+  font-size: 0.86rem;
+}
+
+.desktop-side .decision-effects {
+  gap: 0.35rem 0.55rem;
+}
+
+.desktop-side .primary-action {
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding-inline: 0.55rem;
+}
+
+.desktop-taskbar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.38rem 0.8rem;
+  border-top: 1px solid #314957;
+  border-radius: 0 0 1rem 1rem;
+  background: #0d1b26;
+}
+
+.desktop-task {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 2.55rem;
+  min-height: 2.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: var(--app-color);
+  cursor: pointer;
+}
+
+.desktop-task:hover, .desktop-task[aria-pressed='true'] {
+  border-color: #9cc6ce;
+}
+
+.desktop-task-running::after {
+  position: absolute;
+  inset-block-end: 0.2rem;
+  width: 0.63rem;
+  height: 2px;
+  border-radius: 1rem;
+  background: #c0ffe2;
+  content: '';
+}
+
+.desktop-unread {
+  position: absolute;
+  top: 0.48rem;
+  right: 0.55rem;
+  width: 0.43rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.desktop-tray time {
+  font: 0.85rem var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 64rem) {
+  .desktop-topbar { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .desktop-topbar .desktop-resources { grid-column: 1 / -1; grid-row: 2; }
+  .desktop-space { grid-template-columns: 4rem minmax(0, 1fr); }
+  .desktop-side { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .desktop-side .decision-feedback { grid-column: 1 / -1; }
+}
+
+@media (max-width: 47rem) {
+  .game-shell:has(.mission-desktop) { width: min(100% - 1rem, 94rem); }
+  .desktop-topbar { gap: 0.35rem 0.7rem; padding: 0.55rem 0.7rem; }
+  .desktop-brand { font-size: 0.8rem; }
+  .desktop-back span { display: none; }
+  .desktop-space { display: block; padding: 0.65rem; }
+  .desktop-launcher { display: none; }
+  .desktop-side { grid-template-columns: 1fr; margin-top: 0.7rem; }
+  .desktop-side .decision-feedback { scroll-margin-block: 7.5rem 4rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desktop-notice, .desktop-side .decision-feedback {
+    animation: desktop-notice-in 190ms ease-out;
+  }
+
+  @keyframes desktop-notice-in {
+    from { opacity: 0; transform: translateY(0.35rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .desktop-window-enter-active, .desktop-window-leave-active {
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .desktop-window-enter-from, .desktop-window-leave-to {
+    opacity: 0;
+    transform: translateY(0.4rem) scale(0.985);
+  }
+}

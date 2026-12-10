@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, ref } from 'vue'
 import { ArrowLeft, ArrowRight, History, RotateCcw } from 'lucide-vue-next'
+import MissionDesktop from '../components/MissionDesktop.vue'
 import ResourceStats from '../components/ResourceStats.vue'
 import CallMission from '../components/missions/CallMission.vue'
 import MailMission from '../components/missions/MailMission.vue'
@@ -96,12 +97,8 @@ async function focusTitle() {
 
 <template>
   <section ref="view" class="game-view" aria-labelledby="mission-title">
-    <a class="back-action" href="#control">
-      <ArrowLeft :size="17" aria-hidden="true" />
-      Centro de control
-    </a>
-
     <template v-if="game.phase === 'complete'">
+      <a class="back-action" href="#control"><ArrowLeft :size="17" aria-hidden="true" /> Centro de control</a>
       <div class="control-heading">
         <h1 id="mission-title" tabindex="-1">Partida completada</h1>
         <p class="result-rank">{{ rankForScore(game.resources.score) }}</p>
@@ -143,39 +140,35 @@ async function focusTitle() {
       </section>
     </template>
 
-    <template v-else>
-      <div class="control-heading mission-heading">
-        <h1 id="mission-title" tabindex="-1">{{ mission.title }}</h1>
-        <p>Misión {{ game.missionIndex + 1 }} de {{ game.missions.length }}</p>
-      </div>
-      <ResourceStats class="mission-hud" :resources="game.resources" horizontal />
-
-      <MessengerMission v-if="presentation?.kind === 'messenger'" :key="mission.id" :mission="mission" :locked="!!decision" @decide="decide" />
-      <MailMission v-else-if="presentation?.kind === 'mail'" :key="mission.id" :locked="!!decision" @decide="decide" />
-      <ShopMission v-else-if="presentation?.kind === 'shop'" :key="mission.id" :locked="!!decision" @decide="decide" />
-      <CallMission v-else-if="presentation?.kind === 'call'" :key="mission.id" :locked="!!decision" @decide="decide" />
-      <ScannerMission v-else-if="presentation?.kind === 'scanner'" :key="mission.id" :locked="!!decision" @decide="decide" />
-      <section v-if="decision" ref="feedbackPanel" class="decision-panel decision-feedback" aria-labelledby="feedback-title">
-        <h3
-          id="feedback-title"
-          ref="feedbackHeading"
-          :class="{ 'feedback-risk': decision.option.score === 0 }"
-          tabindex="-1"
-        >
-          {{ outcomeLabels[decision.option.score] }}
-        </h3>
-        <p>{{ decision.option.feedback }}</p>
-        <ul class="decision-effects" aria-label="Consecuencias">
-          <li>+{{ decision.points }} puntos</li>
-          <li v-if="decision.balanceLoss">−${{ decision.balanceLoss }} de saldo</li>
-          <li v-if="decision.integrityLoss">−{{ decision.integrityLoss }} de integridad</li>
-          <li v-if="!decision.balanceLoss && !decision.integrityLoss">Sin pérdidas</li>
-        </ul>
-        <button class="primary-action" type="button" @click="advance">
-          {{ game.missionIndex + 1 < game.missions.length ? 'Siguiente misión' : 'Ver resultados' }}
-          <ArrowRight :size="18" aria-hidden="true" />
-        </button>
-      </section>
-    </template>
+    <MissionDesktop
+      v-else-if="presentation" :key="mission.id" :kind="presentation.kind"
+      :mission-number="game.missionIndex + 1" :mission-count="game.missions.length" :resources="game.resources"
+    >
+      <template #application="{ app, openApp }">
+        <MessengerMission v-if="presentation.kind === 'messenger'" :app="app" :mission="mission" :locked="!!decision" @open="openApp" @decide="decide" />
+        <MailMission v-else-if="presentation.kind === 'mail'" :app="app" :locked="!!decision" @open="openApp" @decide="decide" />
+        <ShopMission v-else-if="presentation.kind === 'shop'" :app="app" :locked="!!decision" @open="openApp" @decide="decide" />
+        <CallMission v-else-if="presentation.kind === 'call'" :app="app" :locked="!!decision" @open="openApp" @decide="decide" />
+        <ScannerMission v-else-if="presentation.kind === 'scanner'" :app="app" :locked="!!decision" @open="openApp" @decide="decide" />
+      </template>
+      <template #feedback>
+        <section v-if="decision" ref="feedbackPanel" class="decision-panel decision-feedback" aria-labelledby="feedback-title">
+          <h3 id="feedback-title" ref="feedbackHeading" :class="{ 'feedback-risk': decision.option.score === 0 }" tabindex="-1">
+            {{ outcomeLabels[decision.option.score] }}
+          </h3>
+          <p>{{ decision.option.feedback }}</p>
+          <ul class="decision-effects" aria-label="Consecuencias">
+            <li>+{{ decision.points }} puntos</li>
+            <li v-if="decision.balanceLoss">−${{ decision.balanceLoss }} de saldo</li>
+            <li v-if="decision.integrityLoss">−{{ decision.integrityLoss }} de integridad</li>
+            <li v-if="!decision.balanceLoss && !decision.integrityLoss">Sin pérdidas</li>
+          </ul>
+          <button class="primary-action" type="button" @click="advance">
+            {{ game.missionIndex + 1 < game.missions.length ? 'Siguiente misión' : 'Ver resultados' }}
+            <ArrowRight :size="18" aria-hidden="true" />
+          </button>
+        </section>
+      </template>
+    </MissionDesktop>
   </section>
 </template>

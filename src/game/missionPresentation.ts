@@ -1,10 +1,11 @@
 import type { Scenario, ScenarioOption } from '../types/scenario'
 
 export type Outcome = ScenarioOption['score']
+export type MissionKind = 'messenger' | 'mail' | 'shop' | 'call' | 'scanner'
 type OptionCopy = Pick<ScenarioOption, 'label' | 'feedback'>
 
 type Presentation = {
-  kind: 'messenger' | 'mail' | 'shop' | 'call' | 'scanner'
+  kind: MissionKind
   title: string
   channelLabel: string
   options?: Record<Outcome, OptionCopy>

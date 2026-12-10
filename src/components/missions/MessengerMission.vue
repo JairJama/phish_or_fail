@@ -1,23 +1,27 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { MessageSquare, PhoneCall, ShieldAlert, UserRound } from 'lucide-vue-next'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { ArrowLeft, Landmark, PhoneCall, ShieldAlert, UserRound } from 'lucide-vue-next'
+import type { DesktopApp } from '../../game/desktop'
 import type { Outcome } from '../../game/missionPresentation'
 import type { Scenario, ScenarioMessage } from '../../types/scenario'
 
-const props = defineProps<{ mission: Scenario; locked: boolean }>()
-const emit = defineEmits<{ decide: [outcome: Outcome] }>()
+const props = defineProps<{ mission: Scenario; locked: boolean; app: DesktopApp }>()
+const emit = defineEmits<{ decide: [outcome: Outcome]; open: [app: DesktopApp] }>()
 const transcript = ref<(ScenarioMessage & { own?: boolean })[]>([])
 const log = ref<HTMLElement | null>(null)
 const pending = ref(true)
-const contactOpen = ref(false)
 const verified = ref(false)
 const replied = ref({ identity: false, payment: false })
 let timer: ReturnType<typeof setTimeout> | undefined
 
-async function append(message: ScenarioMessage & { own?: boolean }) {
-  transcript.value.push(message)
+async function scrollLog() {
   await nextTick()
   if (log.value) log.value.scrollTop = log.value.scrollHeight
+}
+
+function append(message: ScenarioMessage & { own?: boolean }) {
+  transcript.value.push(message)
+  void scrollLog()
 }
 
 function deliver(index: number) {
@@ -49,30 +53,15 @@ function reply(topic: keyof typeof replied.value) {
 
 onMounted(() => deliver(0))
 onUnmounted(() => clearTimeout(timer))
+watch(() => props.app, app => { if (app === 'messages') void scrollLog() })
 </script>
 
 <template>
-  <section class="sim-window messenger-sim" aria-labelledby="messenger-title">
-    <header class="sim-toolbar">
-      <h2 id="messenger-title"><MessageSquare :size="19" aria-hidden="true" /> Mensajería</h2>
-      <span>Conversación ficticia</span>
-    </header>
-    <fieldset class="sim-split" :disabled="locked">
+  <section class="sim-window messenger-sim">
+    <fieldset v-show="app === 'messages'" class="sim-split" :disabled="locked">
       <aside class="sim-rail">
         <div class="sim-contact"><UserRound :size="22" aria-hidden="true" /><strong>Número desconocido</strong></div>
-        <button class="sim-button" type="button" :aria-expanded="contactOpen" aria-controls="chat-contact" @click="contactOpen = !contactOpen">
-          Inspeccionar contacto
-        </button>
-        <div v-if="contactOpen" id="chat-contact" class="sim-inspection">
-          <p>Este número de la simulación no coincide con el contacto guardado de tu familiar.</p>
-          <button v-if="!verified" class="sim-button" type="button" :disabled="pending" @click="verified = true">
-            <PhoneCall :size="16" aria-hidden="true" /> Llamar al contacto guardado
-          </button>
-          <template v-else>
-            <p role="status">Tu familiar confirma que conserva su número y que no pidió dinero.</p>
-            <button class="primary-action" type="button" @click="emit('decide', 100)">Cerrar el incidente</button>
-          </template>
-        </div>
+        <button class="sim-button" type="button" @click="emit('open', 'contacts')">Inspeccionar contacto</button>
       </aside>
       <div class="sim-body chat-body">
         <div ref="log" class="chat-log" role="log" aria-label="Conversación con el número desconocido" tabindex="0">
@@ -88,11 +77,32 @@ onUnmounted(() => clearTimeout(timer))
           <button class="sim-button" type="button" :disabled="pending" @click="emit('decide', 50)">
             <ShieldAlert :size="16" aria-hidden="true" /> Bloquear y reportar
           </button>
-          <button v-if="replied.payment" class="sim-button sim-danger" type="button" :disabled="pending" @click="emit('decide', 0)">
-            Aprobar transferencia simulada
+          <button v-if="replied.payment" class="sim-button" type="button" :disabled="pending" @click="emit('open', 'bank')">
+            <Landmark :size="16" aria-hidden="true" /> Abrir solicitud en Banca
           </button>
         </div>
       </div>
+    </fieldset>
+    <fieldset v-if="app === 'contacts'" class="sim-body desktop-app-body" :disabled="locked">
+      <h3>Contacto guardado</h3>
+      <p>El número que te escribió es distinto al que tienes guardado.</p>
+      <p v-if="verified" role="status">Tu familiar confirma que conserva su número y que no pidió dinero.</p>
+      <div class="sim-actions">
+        <button v-if="!verified" class="sim-button" type="button" :disabled="pending" @click="verified = true">
+          <PhoneCall :size="16" aria-hidden="true" /> Llamar al contacto guardado
+        </button>
+        <button v-else class="primary-action" type="button" @click="emit('decide', 100)">Cerrar el incidente</button>
+        <button class="back-action" type="button" @click="emit('open', 'messages')"><ArrowLeft :size="16" aria-hidden="true" /> Volver a Mensajes</button>
+      </div>
+    </fieldset>
+    <fieldset v-if="app === 'bank'" class="sim-body desktop-app-body" :disabled="locked">
+      <h3>Solicitudes de transferencia</h3>
+      <template v-if="replied.payment && !pending">
+        <p>La conversación tiene una solicitud por ${{ mission.options.find(option => option.score === 0)?.money_loss }} ficticios. La autorización solo afecta tu saldo en el juego.</p>
+        <button class="sim-button sim-danger" type="button" @click="emit('decide', 0)">Aprobar transferencia simulada</button>
+      </template>
+      <p v-else>Todavía no hay una solicitud abierta desde Mensajes.</p>
+      <button class="back-action" type="button" @click="emit('open', 'messages')"><ArrowLeft :size="16" aria-hidden="true" /> Volver a Mensajes</button>
     </fieldset>
   </section>
 </template>

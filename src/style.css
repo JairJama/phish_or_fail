@@ -450,16 +450,6 @@ body {
     grid-template-columns: 1fr;
   }
 
-  .mission-hud {
-    position: sticky;
-    inset-block-start: 0.5rem;
-    z-index: 1;
-  }
-
-  .decision-feedback {
-    scroll-margin-block-start: 6rem;
-  }
-
   .start-view {
     min-height: 0;
   }
