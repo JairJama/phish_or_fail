@@ -18,6 +18,10 @@ Vue 3, Vite, TypeScript, Tailwind CSS y Lucide Vue. Supabase Database guarda el 
 
 Con Node.js 22.12 o superior, ejecutar `npm ci` y `npm run dev`. Usar `npm run build` para comprobar TypeScript y compilar a `dist`, y `npm run preview` para abrir esa compilación. La pantalla inicial de la fase 1 funciona sin variables de Supabase.
 
+## Catálogo en Supabase
+
+Ejecutar `supabase/schema.sql` y luego `supabase/seed.sql` en el SQL Editor del proyecto. Configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en `.env` o `.env.local`. Con `npm run test:catalog` se comprueba contra ese proyecto que las cinco misiones se leen sin sesión y que las operaciones de escritura se rechazan.
+
 ## Fuentes de apoyo y validación
 - Ministerio de Telecomunicaciones de Ecuador: https://www.telecomunicaciones.gob.ec/ (alertas y orientación sobre fraude digital; verificar publicación específica antes de citar cifras).
 - Fiscalía General del Estado: https://www.fiscalia.gob.ec/ (estadísticas delictivas; comprobar alcance, fecha y definición antes de citar).

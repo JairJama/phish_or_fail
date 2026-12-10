@@ -9,9 +9,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:catalog": "node supabase/check-catalog.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-vue-next": "^0.577.0",
     "vue": "^3.5.47"
   },
