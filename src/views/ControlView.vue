@@ -26,13 +26,6 @@ const playableMissions = computed<GameMissions | null>(() => {
   const [first, ...remaining] = scenarios
   return [first, ...remaining]
 })
-const channelLabels: Record<Scenario['channel'], string> = {
-  chat: 'Chat',
-  sms: 'SMS',
-  correo: 'Correo',
-  pantalla: 'Pantalla',
-}
-
 async function fetchCatalog() {
   catalog.value = { status: 'loading' }
   try {
@@ -107,7 +100,7 @@ onMounted(fetchCatalog)
             <li v-for="mission in catalog.scenarios" :key="mission.id">
               <span class="mission-index" aria-hidden="true">{{ String(mission.position).padStart(2, '0') }}</span>
               <span>{{ mission.title }}</span>
-              <span class="mission-channel">{{ missionPresentations[mission.position]?.channelLabel ?? channelLabels[mission.channel] }}</span>
+              <span class="mission-channel">{{ missionPresentations[mission.position]?.channelLabel ?? mission.channel }}</span>
             </li>
           </ol>
           <template v-if="catalog.scenarios.length && !playableMissions">

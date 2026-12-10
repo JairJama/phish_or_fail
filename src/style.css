@@ -228,7 +228,7 @@ body {
   margin-top: 1.2rem;
 }
 
-.resource-panel, .catalog-panel, .conversation-panel, .decision-panel, .result-panel {
+.resource-panel, .catalog-panel, .decision-panel, .result-panel {
   min-width: 0;
   padding: clamp(1rem, 2.6vw, 1.75rem);
   background: var(--surface);
@@ -331,89 +331,16 @@ body {
   border-left: 1px solid var(--line);
 }
 
-.mission-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
-  align-items: start;
-  gap: 1.25rem;
-  margin-top: 1.25rem;
-}
-
-.conversation-panel h2, .decision-panel h2, .result-panel h2 {
+.result-panel h2 {
   font: 700 0.95rem/1.45 var(--mono);
   margin-bottom: 1rem;
 }
 
-.conversation-panel h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.conversation-panel h2 svg {
+.decision-feedback h3 {
   color: var(--accent);
 }
 
-.mission-messages, .decision-list {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.mission-messages li {
-  padding: 0.85rem 1rem;
-  border-left: 2px solid #477765;
-  background: #0c1b20;
-  line-height: 1.55;
-}
-
-.message-sender {
-  margin-bottom: 0.25rem;
-  color: var(--muted);
-  font: 0.75rem/1.4 var(--mono);
-}
-
-.decision-action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.85rem;
-  width: 100%;
-  min-height: 3.25rem;
-  padding: 0.7rem 1rem;
-  border: 1px solid #42695d;
-  background: #0b181e;
-  text-align: left;
-  cursor: pointer;
-}
-
-.decision-action svg {
-  flex-shrink: 0;
-}
-
-.decision-action:enabled:hover, .decision-selected:disabled {
-  border-color: var(--accent);
-  background: #142d28;
-}
-
-.decision-action:disabled {
-  cursor: default;
-}
-
-.decision-action:disabled:not(.decision-selected) {
-  color: var(--muted);
-  border-color: var(--line);
-}
-
-.decision-selected svg, .decision-feedback h3 {
-  color: var(--accent);
-}
-
-.decision-risk:disabled {
-  border-color: #f87171;
-  background: #302024;
-}
-
-.decision-risk svg, .decision-feedback h3.feedback-risk, .result-list .result-outcome.feedback-risk {
+.decision-feedback h3.feedback-risk, .result-list .result-outcome.feedback-risk {
   color: #fca5a5;
 }
 
@@ -519,7 +446,7 @@ body {
 }
 
 @media (max-width: 48rem) {
-  .start-view, .control-layout, .mission-layout {
+  .start-view, .control-layout {
     grid-template-columns: 1fr;
   }
 

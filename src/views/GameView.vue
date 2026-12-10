@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, ref } from 'vue'
-import { ArrowLeft, ArrowRight, Check, History, Mail, MessageSquare, QrCode, RotateCcw, Smartphone } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, History, RotateCcw } from 'lucide-vue-next'
 import ResourceStats from '../components/ResourceStats.vue'
+import CallMission from '../components/missions/CallMission.vue'
 import MailMission from '../components/missions/MailMission.vue'
 import MessengerMission from '../components/missions/MessengerMission.vue'
+import ScannerMission from '../components/missions/ScannerMission.vue'
+import ShopMission from '../components/missions/ShopMission.vue'
 import { advanceGame, chooseOption, createGame, rankForScore, STARTING_RESOURCES, type GameMissions } from '../game/engine'
 import { saveGame, type SavedGame } from '../game/history'
 import { missionPresentations, type Outcome } from '../game/missionPresentation'
@@ -21,24 +24,14 @@ let completedGame: SavedGame | null = null
 const mission = computed(() => game.value.missions[game.value.missionIndex])
 const presentation = computed(() => missionPresentations[mission.value.position])
 const decision = computed(() => game.value.decisions[game.value.missionIndex])
-const channels = {
-  chat: { icon: MessageSquare, label: 'Chat simulado' },
-  sms: { icon: Smartphone, label: 'SMS simulado' },
-  correo: { icon: Mail, label: 'Correo simulado' },
-  pantalla: { icon: QrCode, label: 'Pantalla simulada' },
-}
-const channel = computed(() => channels[mission.value.channel])
 const outcomeLabels: Record<ScenarioOption['score'], string> = {
   100: 'Decisión óptima',
   50: 'Decisión prudente',
   0: 'Decisión de riesgo',
 }
 
-function decide(outcome: Outcome) {
-  return selectOption(mission.value.options.findIndex(option => option.score === outcome))
-}
-
-async function selectOption(index: number) {
+async function decide(outcome: Outcome) {
+  const index = mission.value.options.findIndex(option => option.score === outcome)
   const answered = chooseOption(game.value, index)
   if (answered === game.value) return
 
@@ -159,64 +152,29 @@ async function focusTitle() {
 
       <MessengerMission v-if="presentation?.kind === 'messenger'" :key="mission.id" :mission="mission" :locked="!!decision" @decide="decide" />
       <MailMission v-else-if="presentation?.kind === 'mail'" :key="mission.id" :locked="!!decision" @decide="decide" />
-      <div v-else class="mission-layout">
-        <section class="conversation-panel" aria-labelledby="conversation-title">
-          <h2 id="conversation-title">
-            <component :is="channel.icon" :size="17" aria-hidden="true" />
-            {{ channel.label }}
-          </h2>
-          <ul class="mission-messages">
-            <li v-for="(message, index) in mission.messages" :key="index">
-              <p class="message-sender">{{ message.sender }}</p>
-              <p>{{ message.text }}</p>
-            </li>
-          </ul>
-        </section>
-
-        <section class="decision-panel" aria-labelledby="decision-title">
-          <h2 id="decision-title">¿Cómo responderías?</h2>
-          <ul class="decision-list">
-            <li v-for="(option, index) in mission.options" :key="option.label">
-              <button
-                class="decision-action"
-                :class="{
-                  'decision-selected': decision?.optionIndex === index,
-                  'decision-risk': decision?.optionIndex === index && option.score === 0,
-                }"
-                :aria-pressed="decision ? decision.optionIndex === index : undefined"
-                :disabled="game.phase !== 'choosing'"
-                type="button"
-                @click="selectOption(index)"
-              >
-                {{ option.label }}
-                <Check v-if="decision?.optionIndex === index" :size="17" aria-hidden="true" />
-                <ArrowRight v-else :size="17" aria-hidden="true" />
-              </button>
-            </li>
-          </ul>
-
-        </section>
-      </div>
+      <ShopMission v-else-if="presentation?.kind === 'shop'" :key="mission.id" :locked="!!decision" @decide="decide" />
+      <CallMission v-else-if="presentation?.kind === 'call'" :key="mission.id" :locked="!!decision" @decide="decide" />
+      <ScannerMission v-else-if="presentation?.kind === 'scanner'" :key="mission.id" :locked="!!decision" @decide="decide" />
       <section v-if="decision" ref="feedbackPanel" class="decision-panel decision-feedback" aria-labelledby="feedback-title">
-            <h3
-              id="feedback-title"
-              ref="feedbackHeading"
-              :class="{ 'feedback-risk': decision.option.score === 0 }"
-              tabindex="-1"
-            >
-              {{ outcomeLabels[decision.option.score] }}
-            </h3>
-            <p>{{ decision.option.feedback }}</p>
-            <ul class="decision-effects" aria-label="Consecuencias">
-              <li>+{{ decision.points }} puntos</li>
-              <li v-if="decision.balanceLoss">−${{ decision.balanceLoss }} de saldo</li>
-              <li v-if="decision.integrityLoss">−{{ decision.integrityLoss }} de integridad</li>
-              <li v-if="!decision.balanceLoss && !decision.integrityLoss">Sin pérdidas</li>
-            </ul>
-            <button class="primary-action" type="button" @click="advance">
-              {{ game.missionIndex + 1 < game.missions.length ? 'Siguiente misión' : 'Ver resultados' }}
-              <ArrowRight :size="18" aria-hidden="true" />
-            </button>
+        <h3
+          id="feedback-title"
+          ref="feedbackHeading"
+          :class="{ 'feedback-risk': decision.option.score === 0 }"
+          tabindex="-1"
+        >
+          {{ outcomeLabels[decision.option.score] }}
+        </h3>
+        <p>{{ decision.option.feedback }}</p>
+        <ul class="decision-effects" aria-label="Consecuencias">
+          <li>+{{ decision.points }} puntos</li>
+          <li v-if="decision.balanceLoss">−${{ decision.balanceLoss }} de saldo</li>
+          <li v-if="decision.integrityLoss">−{{ decision.integrityLoss }} de integridad</li>
+          <li v-if="!decision.balanceLoss && !decision.integrityLoss">Sin pérdidas</li>
+        </ul>
+        <button class="primary-action" type="button" @click="advance">
+          {{ game.missionIndex + 1 < game.missions.length ? 'Siguiente misión' : 'Ver resultados' }}
+          <ArrowRight :size="18" aria-hidden="true" />
+        </button>
       </section>
     </template>
   </section>
