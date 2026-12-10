@@ -9,6 +9,7 @@ import type { ScenarioOption } from '../types/scenario'
 const props = defineProps<{ missions: GameMissions }>()
 const game = shallowRef(createGame(props.missions))
 const view = ref<HTMLElement | null>(null)
+const feedbackPanel = ref<HTMLElement | null>(null)
 const feedbackHeading = ref<HTMLHeadingElement | null>(null)
 const savedMessage = ref<HTMLParagraphElement | null>(null)
 const saveStatus = ref<'saved' | 'error' | null>(null)
@@ -34,7 +35,8 @@ async function selectOption(index: number) {
 
   game.value = answered
   await nextTick()
-  feedbackHeading.value?.focus()
+  feedbackHeading.value?.focus({ preventScroll: true })
+  feedbackPanel.value?.scrollIntoView({ block: 'nearest' })
 }
 
 async function advance() {
@@ -116,16 +118,6 @@ async function focusTitle() {
           <p class="save-error" role="alert">No se pudo guardar la partida. Puedes reintentar desde aquí.</p>
           <button class="retry-action" type="button" @click="retrySave">Reintentar guardado</button>
         </div>
-        <ol class="result-list">
-          <li v-for="(review, index) in game.decisions" :key="game.missions[index].id">
-            <h3>{{ game.missions[index].title }}</h3>
-            <p class="result-outcome" :class="{ 'feedback-risk': review.option.score === 0 }">
-              {{ outcomeLabels[review.option.score] }} · +{{ review.points }} puntos
-            </p>
-            <p><strong>{{ review.option.label }}</strong></p>
-            <p>{{ review.option.feedback }}</p>
-          </li>
-        </ol>
         <div class="screen-actions">
           <button class="primary-action" type="button" @click="restart">
             Jugar otra vez
@@ -136,6 +128,16 @@ async function focusTitle() {
             Ver historial
           </a>
         </div>
+        <ol class="result-list">
+          <li v-for="(review, index) in game.decisions" :key="game.missions[index].id">
+            <h3>{{ game.missions[index].title }}</h3>
+            <p class="result-outcome" :class="{ 'feedback-risk': review.option.score === 0 }">
+              {{ outcomeLabels[review.option.score] }} · +{{ review.points }} puntos
+            </p>
+            <p><strong>{{ review.option.label }}</strong></p>
+            <p>{{ review.option.feedback }}</p>
+          </li>
+        </ol>
       </section>
     </template>
 
@@ -144,7 +146,7 @@ async function focusTitle() {
         <h1 id="mission-title" tabindex="-1">{{ mission.title }}</h1>
         <p>Misión {{ game.missionIndex + 1 }} de {{ game.missions.length }}</p>
       </div>
-      <ResourceStats :resources="game.resources" horizontal />
+      <ResourceStats class="mission-hud" :resources="game.resources" horizontal />
 
       <div class="mission-layout">
         <section class="conversation-panel" aria-labelledby="conversation-title">
@@ -182,7 +184,7 @@ async function focusTitle() {
             </li>
           </ul>
 
-          <section v-if="decision" class="decision-feedback" aria-labelledby="feedback-title">
+          <section v-if="decision" ref="feedbackPanel" class="decision-feedback" aria-labelledby="feedback-title">
             <h3
               id="feedback-title"
               ref="feedbackHeading"
