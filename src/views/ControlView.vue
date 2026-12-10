@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ArrowLeft, ArrowRight, CircleAlert, LoaderCircle } from 'lucide-vue-next'
 import ResourceStats from '../components/ResourceStats.vue'
-import { STARTING_RESOURCES } from '../game/engine'
+import { MISSIONS_PER_GAME, STARTING_RESOURCES, type GameMissions } from '../game/engine'
 import type { Scenario } from '../types/scenario'
 
-const emit = defineEmits<{ start: [scenario: Scenario] }>()
+const emit = defineEmits<{ start: [missions: GameMissions] }>()
 
 type CatalogState =
   | { status: 'loading' }
@@ -14,6 +14,17 @@ type CatalogState =
 
 const catalog = ref<CatalogState>({ status: 'loading' })
 const catalogTitle = ref<HTMLHeadingElement | null>(null)
+const playableMissions = computed<GameMissions | null>(() => {
+  if (catalog.value.status !== 'ready') return null
+
+  const { scenarios } = catalog.value
+  if (scenarios.length !== MISSIONS_PER_GAME || !scenarios.every((scenario, index) => scenario.position === index + 1)) {
+    return null
+  }
+
+  const [first, ...remaining] = scenarios
+  return [first, ...remaining]
+})
 const channelLabels: Record<Scenario['channel'], string> = {
   chat: 'Chat',
   sms: 'SMS',
@@ -49,12 +60,12 @@ onMounted(fetchCatalog)
       <h1 id="control-title" tabindex="-1">Centro de control</h1>
       <p>Consulta tus recursos iniciales y el catálogo de casos ficticios.</p>
       <button
-        v-if="catalog.status === 'ready' && catalog.scenarios.length"
+        v-if="playableMissions"
         class="primary-action control-start"
         type="button"
-        @click="emit('start', catalog.scenarios[0])"
+        @click="emit('start', playableMissions)"
       >
-        Nueva misión
+        Nueva partida
         <ArrowRight :size="19" aria-hidden="true" />
       </button>
     </div>
@@ -92,6 +103,10 @@ onMounted(fetchCatalog)
               <span class="mission-channel">{{ channelLabels[mission.channel] }}</span>
             </li>
           </ol>
+          <template v-if="catalog.scenarios.length && !playableMissions">
+            <p class="catalog-status" role="status">El catálogo aún no está completo para iniciar una partida.</p>
+            <button class="retry-action" type="button" @click="retryCatalog">Reintentar</button>
+          </template>
         </template>
       </section>
     </div>

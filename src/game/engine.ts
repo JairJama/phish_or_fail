@@ -1,7 +1,10 @@
 import type { Scenario, ScenarioOption } from '../types/scenario'
 
 export const STARTING_RESOURCES = { balance: 1000, integrity: 100, score: 0 } as const
-export const MAX_SCORE = 500
+export const MISSIONS_PER_GAME = 5
+export const MAX_SCORE = MISSIONS_PER_GAME * 100
+
+export type GameMissions = readonly [Scenario, ...Scenario[]]
 
 export type Resources = {
   balance: number
@@ -18,14 +21,14 @@ type Decision = {
 }
 
 type GameState = {
-  missions: readonly [Scenario, ...Scenario[]]
+  missions: GameMissions
   missionIndex: number
   phase: 'choosing' | 'feedback' | 'complete'
   resources: Resources
   decisions: readonly Decision[]
 }
 
-export function createGame(missions: GameState['missions']): GameState {
+export function createGame(missions: GameMissions): GameState {
   return {
     missions,
     missionIndex: 0,
@@ -33,6 +36,12 @@ export function createGame(missions: GameState['missions']): GameState {
     resources: { ...STARTING_RESOURCES },
     decisions: [],
   }
+}
+
+export function rankForScore(score: number) {
+  if (score >= 400) return 'Guardián digital'
+  if (score >= 250) return 'Superviviente'
+  return 'Aprendiz'
 }
 
 export function chooseOption(game: GameState, optionIndex: number): GameState {

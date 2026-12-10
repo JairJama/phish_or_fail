@@ -2,7 +2,7 @@
 import { Coins, ShieldCheck, Target } from 'lucide-vue-next'
 import { MAX_SCORE, type Resources } from '../game/engine'
 
-defineProps<{ resources: Resources; horizontal?: boolean; scoreLimit?: number }>()
+defineProps<{ resources: Resources; horizontal?: boolean }>()
 
 const formatNumber = new Intl.NumberFormat('es-EC')
 </script>
@@ -19,7 +19,7 @@ const formatNumber = new Intl.NumberFormat('es-EC')
     </div>
     <div>
       <dt><Target :size="17" aria-hidden="true" /> Puntuación</dt>
-      <dd>{{ resources.score }}<span> / {{ scoreLimit ?? MAX_SCORE }}</span></dd>
+      <dd>{{ resources.score }}<span> / {{ MAX_SCORE }}</span></dd>
     </div>
   </dl>
 </template>

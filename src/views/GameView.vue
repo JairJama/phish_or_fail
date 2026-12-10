@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, ref } from 'vue'
-import { ArrowLeft, ArrowRight, Check, MessageSquare, RotateCcw } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Check, Mail, MessageSquare, QrCode, RotateCcw, Smartphone } from 'lucide-vue-next'
 import ResourceStats from '../components/ResourceStats.vue'
-import { advanceGame, chooseOption, createGame } from '../game/engine'
-import type { Scenario, ScenarioOption } from '../types/scenario'
+import { advanceGame, chooseOption, createGame, rankForScore, STARTING_RESOURCES, type GameMissions } from '../game/engine'
+import type { ScenarioOption } from '../types/scenario'
 
-const props = defineProps<{ scenario: Scenario }>()
-const game = shallowRef(createGame([props.scenario]))
+const props = defineProps<{ missions: GameMissions }>()
+const game = shallowRef(createGame(props.missions))
 const view = ref<HTMLElement | null>(null)
 const feedbackHeading = ref<HTMLHeadingElement | null>(null)
 const mission = computed(() => game.value.missions[game.value.missionIndex])
 const decision = computed(() => game.value.decisions[game.value.missionIndex])
-const scoreLimit = computed(() => game.value.missions.length * 100)
+const channels = {
+  chat: { icon: MessageSquare, label: 'Chat simulado' },
+  sms: { icon: Smartphone, label: 'SMS simulado' },
+  correo: { icon: Mail, label: 'Correo simulado' },
+  pantalla: { icon: QrCode, label: 'Pantalla simulada' },
+}
+const channel = computed(() => channels[mission.value.channel])
 const outcomeLabels: Record<ScenarioOption['score'], string> = {
   100: 'Decisión óptima',
   50: 'Decisión prudente',
@@ -56,15 +62,28 @@ async function focusTitle() {
 
     <template v-if="game.phase === 'complete'">
       <div class="control-heading">
-        <h1 id="mission-title" tabindex="-1">Misión completada</h1>
-        <p>{{ mission.title }}</p>
+        <h1 id="mission-title" tabindex="-1">Partida completada</h1>
+        <p class="result-rank">{{ rankForScore(game.resources.score) }}</p>
       </div>
-      <ResourceStats :resources="game.resources" :score-limit="scoreLimit" horizontal />
-      <section v-if="decision" class="result-panel" aria-labelledby="result-title">
-        <h2 id="result-title">{{ outcomeLabels[decision.option.score] }}</h2>
-        <p>{{ decision.option.feedback }}</p>
+      <ResourceStats :resources="game.resources" horizontal />
+      <section class="result-panel" aria-labelledby="result-title">
+        <h2 id="result-title">Tus decisiones</h2>
+        <p>
+          Pérdidas totales de ${{ STARTING_RESOURCES.balance - game.resources.balance }} de saldo ficticio
+          y {{ STARTING_RESOURCES.integrity - game.resources.integrity }} puntos de integridad.
+        </p>
+        <ol class="result-list">
+          <li v-for="(review, index) in game.decisions" :key="game.missions[index].id">
+            <h3>{{ game.missions[index].title }}</h3>
+            <p class="result-outcome" :class="{ 'feedback-risk': review.option.score === 0 }">
+              {{ outcomeLabels[review.option.score] }} · +{{ review.points }} puntos
+            </p>
+            <p><strong>{{ review.option.label }}</strong></p>
+            <p>{{ review.option.feedback }}</p>
+          </li>
+        </ol>
         <button class="primary-action" type="button" @click="restart">
-          Repetir misión
+          Jugar otra vez
           <RotateCcw :size="18" aria-hidden="true" />
         </button>
       </section>
@@ -75,11 +94,14 @@ async function focusTitle() {
         <h1 id="mission-title" tabindex="-1">{{ mission.title }}</h1>
         <p>Misión {{ game.missionIndex + 1 }} de {{ game.missions.length }}</p>
       </div>
-      <ResourceStats :resources="game.resources" :score-limit="scoreLimit" horizontal />
+      <ResourceStats :resources="game.resources" horizontal />
 
       <div class="mission-layout">
         <section class="conversation-panel" aria-labelledby="conversation-title">
-          <h2 id="conversation-title"><MessageSquare :size="17" aria-hidden="true" /> Chat simulado</h2>
+          <h2 id="conversation-title">
+            <component :is="channel.icon" :size="17" aria-hidden="true" />
+            {{ channel.label }}
+          </h2>
           <ul class="mission-messages">
             <li v-for="(message, index) in mission.messages" :key="index">
               <p class="message-sender">{{ message.sender }}</p>

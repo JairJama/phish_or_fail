@@ -4,19 +4,19 @@ import { ShieldCheck } from 'lucide-vue-next'
 import ControlView from './views/ControlView.vue'
 import GameView from './views/GameView.vue'
 import StartView from './views/StartView.vue'
-import type { Scenario } from './types/scenario'
+import type { GameMissions } from './game/engine'
 
-const selectedScenario = shallowRef<Scenario | null>(null)
+const activeMissions = shallowRef<GameMissions | null>(null)
 const screen = ref(readScreen())
 const main = ref<HTMLElement | null>(null)
 
 function readScreen(): 'start' | 'control' | 'mission' {
-  if (window.location.hash === '#mision') return selectedScenario.value ? 'mission' : 'control'
+  if (window.location.hash === '#mision') return activeMissions.value ? 'mission' : 'control'
   return window.location.hash === '#control' ? 'control' : 'start'
 }
 
 async function syncScreen() {
-  if (window.location.hash === '#mision' && !selectedScenario.value) {
+  if (window.location.hash === '#mision' && !activeMissions.value) {
     window.history.replaceState(null, '', '#control')
   }
   const nextScreen = readScreen()
@@ -28,8 +28,8 @@ async function syncScreen() {
   window.scrollTo(0, 0)
 }
 
-function startMission(scenario: Scenario) {
-  selectedScenario.value = scenario
+function startGame(missions: GameMissions) {
+  activeMissions.value = missions
   window.location.hash = '#mision'
 }
 
@@ -51,8 +51,8 @@ onUnmounted(() => window.removeEventListener('hashchange', syncScreen))
     </header>
 
     <main ref="main">
-      <ControlView v-if="screen === 'control'" @start="startMission" />
-      <GameView v-else-if="screen === 'mission' && selectedScenario" :scenario="selectedScenario" />
+      <ControlView v-if="screen === 'control'" @start="startGame" />
+      <GameView v-else-if="screen === 'mission' && activeMissions" :missions="activeMissions" />
       <StartView v-else />
     </main>
   </div>

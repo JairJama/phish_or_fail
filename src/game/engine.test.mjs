@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { advanceGame, chooseOption, createGame } from './engine.ts'
+import { advanceGame, chooseOption, createGame, rankForScore } from './engine.ts'
 
 const scenario = {
   id: 'first',
@@ -67,4 +67,45 @@ test('avanzar habilita una decisión nueva y finalizar conserva las anteriores',
   assert.equal(final.phase, 'complete')
   assert.equal(final.resources.score, 150)
   assert.equal(final.decisions.length, 2)
+})
+
+const missionLosses = [[150, 25], [300, 30], [50, 15], [0, 25], [100, 20]]
+const missions = missionLosses.map(([moneyLoss, integrityLoss], index) => ({
+  ...scenario,
+  id: `mission-${index + 1}`,
+  position: index + 1,
+  options: [
+    ...scenario.options.slice(0, 2),
+    { ...scenario.options[2], money_loss: moneyLoss, integrity_loss: integrityLoss },
+  ],
+}))
+
+for (const [label, choices, resources, rank, lastIntegrityLoss] of [
+  ['óptimas', [0, 0, 0, 0, 0], { balance: 1000, integrity: 100, score: 500 }, 'Guardián digital', 0],
+  ['mixtas', [0, 2, 1, 2, 0], { balance: 700, integrity: 45, score: 250 }, 'Superviviente', 0],
+  ['riesgosas', [2, 2, 2, 2, 2], { balance: 400, integrity: 0, score: 0 }, 'Aprendiz', 5],
+]) {
+  test(`la partida acumula cinco decisiones ${label} y obtiene el rango correcto`, () => {
+    let game = createGame(missions)
+
+    for (const [index, choice] of choices.entries()) {
+      assert.equal(game.missionIndex, index)
+      assert.equal(game.phase, 'choosing')
+      game = chooseOption(game, choice)
+      assert.equal(game.phase, 'feedback')
+      game = advanceGame(game)
+    }
+
+    assert.equal(game.phase, 'complete')
+    assert.equal(game.decisions.length, missions.length)
+    assert.deepEqual(game.resources, resources)
+    assert.equal(rankForScore(game.resources.score), rank)
+    assert.equal(game.decisions[4].integrityLoss, lastIntegrityLoss)
+  })
+}
+
+test('los rangos cambian en 250 y 400 puntos', () => {
+  assert.deepEqual([249, 250, 399, 400].map(rankForScore), [
+    'Aprendiz', 'Superviviente', 'Superviviente', 'Guardián digital',
+  ])
 })
