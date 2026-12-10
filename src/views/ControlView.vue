@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ArrowLeft, ArrowRight, CircleAlert, LoaderCircle } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, CircleAlert, History, LoaderCircle } from 'lucide-vue-next'
 import ResourceStats from '../components/ResourceStats.vue'
 import { MISSIONS_PER_GAME, STARTING_RESOURCES, type GameMissions } from '../game/engine'
 import type { Scenario } from '../types/scenario'
@@ -59,15 +59,21 @@ onMounted(fetchCatalog)
     <div class="control-heading">
       <h1 id="control-title" tabindex="-1">Centro de control</h1>
       <p>Consulta tus recursos iniciales y el catálogo de casos ficticios.</p>
-      <button
-        v-if="playableMissions"
-        class="primary-action control-start"
-        type="button"
-        @click="emit('start', playableMissions)"
-      >
-        Nueva partida
-        <ArrowRight :size="19" aria-hidden="true" />
-      </button>
+      <div class="screen-actions">
+        <button
+          v-if="playableMissions"
+          class="primary-action"
+          type="button"
+          @click="emit('start', playableMissions)"
+        >
+          Nueva partida
+          <ArrowRight :size="19" aria-hidden="true" />
+        </button>
+        <a class="back-action" href="#historial">
+          <History :size="17" aria-hidden="true" />
+          Ver historial
+        </a>
+      </div>
     </div>
 
     <div class="control-layout">

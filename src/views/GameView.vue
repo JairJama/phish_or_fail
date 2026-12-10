@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, ref } from 'vue'
-import { ArrowLeft, ArrowRight, Check, Mail, MessageSquare, QrCode, RotateCcw, Smartphone } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Check, History, Mail, MessageSquare, QrCode, RotateCcw, Smartphone } from 'lucide-vue-next'
 import ResourceStats from '../components/ResourceStats.vue'
 import { advanceGame, chooseOption, createGame, rankForScore, STARTING_RESOURCES, type GameMissions } from '../game/engine'
+import { saveGame, type SavedGame } from '../game/history'
 import type { ScenarioOption } from '../types/scenario'
 
 const props = defineProps<{ missions: GameMissions }>()
 const game = shallowRef(createGame(props.missions))
 const view = ref<HTMLElement | null>(null)
 const feedbackHeading = ref<HTMLHeadingElement | null>(null)
+const savedMessage = ref<HTMLParagraphElement | null>(null)
+const saveStatus = ref<'saved' | 'error' | null>(null)
+let completedGame: SavedGame | null = null
 const mission = computed(() => game.value.missions[game.value.missionIndex])
 const decision = computed(() => game.value.decisions[game.value.missionIndex])
 const channels = {
@@ -38,10 +42,43 @@ async function advance() {
   if (next === game.value) return
 
   game.value = next
+  if (next.phase === 'complete') {
+    completedGame = {
+      id: crypto.randomUUID(),
+      completedAt: new Date().toISOString(),
+      resources: next.resources,
+      decisions: next.decisions.map((review, index) => ({
+        missionTitle: next.missions[index].title,
+        choice: review.option.label,
+        points: review.points,
+        feedback: review.option.feedback,
+      })),
+    }
+    saveCompletedGame()
+  }
   await focusTitle()
 }
 
+function saveCompletedGame() {
+  if (!completedGame) return
+
+  try {
+    saveGame(completedGame)
+    saveStatus.value = 'saved'
+  } catch {
+    saveStatus.value = 'error'
+  }
+}
+
+async function retrySave() {
+  saveCompletedGame()
+  await nextTick()
+  savedMessage.value?.focus()
+}
+
 async function restart() {
+  completedGame = null
+  saveStatus.value = null
   game.value = createGame(game.value.missions)
   await focusTitle()
 }
@@ -72,6 +109,13 @@ async function focusTitle() {
           Pérdidas totales de ${{ STARTING_RESOURCES.balance - game.resources.balance }} de saldo ficticio
           y {{ STARTING_RESOURCES.integrity - game.resources.integrity }} puntos de integridad.
         </p>
+        <p v-if="saveStatus === 'saved'" ref="savedMessage" class="save-notice" role="status" tabindex="-1">
+          Partida guardada en este navegador.
+        </p>
+        <div v-else-if="saveStatus === 'error'" class="save-notice">
+          <p class="save-error" role="alert">No se pudo guardar la partida. Puedes reintentar desde aquí.</p>
+          <button class="retry-action" type="button" @click="retrySave">Reintentar guardado</button>
+        </div>
         <ol class="result-list">
           <li v-for="(review, index) in game.decisions" :key="game.missions[index].id">
             <h3>{{ game.missions[index].title }}</h3>
@@ -82,10 +126,16 @@ async function focusTitle() {
             <p>{{ review.option.feedback }}</p>
           </li>
         </ol>
-        <button class="primary-action" type="button" @click="restart">
-          Jugar otra vez
-          <RotateCcw :size="18" aria-hidden="true" />
-        </button>
+        <div class="screen-actions">
+          <button class="primary-action" type="button" @click="restart">
+            Jugar otra vez
+            <RotateCcw :size="18" aria-hidden="true" />
+          </button>
+          <a v-if="saveStatus === 'saved'" class="back-action" href="#historial">
+            <History :size="17" aria-hidden="true" />
+            Ver historial
+          </a>
+        </div>
       </section>
     </template>
 
